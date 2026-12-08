@@ -88,6 +88,7 @@
 }
 
 .status {
+  grid-row: 2 / -1; /* the whole area under the header, so the loading ring sits where the boot loader's did */
   display: grid;
   place-items: center;
   color: var(--ink-2);

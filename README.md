@@ -1,5 +1,7 @@
 # World History Timeline
 
+**Live:** https://dkirbi.github.io/world-historian/ (published from `main`, see [Published on GitHub Pages](#published-on-github-pages)).
+
 An interactive version of the "wall chart of history" idea. Time runs down the page and each column is a country with today's borders. Each block is a state that held part of that country's territory, from 3400 BCE to 2024.
 
 The MVP covers the whole world in five regions, with 192 country columns and 1,696 records:
@@ -27,6 +29,16 @@ npm test                # unit tests for scales, packing, ticks, formatting, dat
 npm run build           # typecheck + production build in dist/
 npm run build:artifact  # one self-contained page in dist-artifact/ (React & d3 from cdnjs)
 ```
+
+## Published on GitHub Pages
+
+`.github/workflows/pages.yml` runs on every push to `main` (and by hand: Actions → Chart on GitHub Pages → Run workflow). It runs the tests, builds with `--base /world-historian/` so the scripts, region chunks and story packs load from the project path, and pushes `dist/` to the `gh-pages` branch as one fresh commit (the branch holds nothing else, so its history does not grow with each ~22 MB build).
+
+One-time setup in the repository: **Settings → Pages → Build and deployment → Source: "Deploy from a branch", branch `gh-pages`, folder `/ (root)`**. The branch exists after the workflow's first run.
+
+Links work as on the dev server: regions and stories are in the hash (`…/world-historian/#europe/state/habsburg-monarchy/slovenia`) and the language in the query (`?lang=sl`), so no 404 fallback page is needed.
+
+While data is fetched the page shows a loading ring with a label (`components/ui/Spinner`): before the app's script has run (the boot loader in `index.html`), while a region's chunk loads, while a region's story pack or a live Wikipedia summary loads in the drawer, and while the phone card looks up the article link.
 
 ## How to use the chart
 
@@ -62,7 +74,7 @@ src/
   state/store.ts           zustand store: lane filter, detail level, events toggle, year marker, the open story,
                            utility panel, drawer size, theme, language, zoom commands
   state/url.ts             story references and their deep links (#region/kind/id/column)
-  components/ui/           design-system primitives: Button, IconButton, Chip, SegmentedControl, Popover, Sheet, Icon
+  components/ui/           design-system primitives: Button, IconButton, Chip, SegmentedControl, Popover, Sheet, Icon, Spinner
   features/
     timeline/              Timeline (container), useTimelineZoom (d3-zoom), TimeAxis, EraBands, LaneHeaders,
                            EraBlocks (level 1), LeaderBlocks (level 2), SpanBlock + StackBlocks (levels 3–4),

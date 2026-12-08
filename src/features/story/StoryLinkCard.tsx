@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { IconButton } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { Spinner } from '@/components/ui/Spinner';
 import type { StoryModel } from './templates';
 import { useArticleLink } from './useArticle';
 import { headlineFromTitle } from './wiki';
@@ -45,7 +46,9 @@ export function StoryLinkCard({ model, onClose }: { model: StoryModel; onClose: 
             <Icon name="external" size={16} />
           </a>
         ) : (
-          <p className={s.pending}>{t(link.status === 'loading' ? 'story.mobile.resolving' : 'story.mobile.none')}</p>
+          <p className={s.pending}>
+            {link.status === 'loading' ? <Spinner label={t('story.mobile.resolving')} /> : t('story.mobile.none')}
+          </p>
         )}
       </div>
       <IconButton icon="close" label={t('drawer.close')} onClick={onClose} />
