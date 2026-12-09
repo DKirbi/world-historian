@@ -1,8 +1,14 @@
 {
- "version": "2026.10",
- "date": "2026-10-29",
- "about": "The data release: the chart's records, the stored story texts (stories/) and translations (translations/). A new release gets the next version (YYYY.MM, or YYYY.MM.N for a second release in a month) and an entry at the top of `releases`, with its line in data/README.md (Changes).",
+ "version": "2026.12",
+ "date": "2026-12-09",
+ "storiesRead": "2026-10-29",
+ "about": "The data release: the chart's records, the stored story texts (stories/) and translations (translations/). A new release gets the next version (YYYY.MM, or YYYY.MM.N for a second release in a month) and an entry at the top of `releases`, with its line in data/README.md (Changes). `storiesRead` is the day the stored story texts were read from Wikipedia, which a release that leaves them alone does not change.",
  "releases": [
+  {
+   "version": "2026.12",
+   "date": "2026-12-09",
+   "notes": "Flags: the flag of 523 states for the years Wikidata (or the file's title) dates it, read 9 December 2026, with a hand-reviewed list of corrections. The chart's records and stories are unchanged."
+  },
   {
    "version": "2026.10",
    "date": "2026-10-29",

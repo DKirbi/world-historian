@@ -30,10 +30,15 @@ Poster-style data for the interactive timeline.
   _polities.json   registry: one record per polity, with Wikidata / Wikipedia / Seshat links
   _review.json     automatic flags on source records to check before release
   _eras.json       the Eras level: culture areas and their periods, with leaders and citations
+  _flags.json      flags shown in the blocks: per polity, runs of years with their Commons file (tools/flags.py)
   <lane>/<period>.json   spans for one country in one period bin
 _coverage.json     world audit: land, polities and key events that no lane shows, with the reason
 sources/
   supplement.json            editorial list of added states (Wikidata ids), with quoted overrides
+  wikidata-flags.json        Wikidata snapshot of every polity item's "flag image" (P41) statements, with rank, start
+                             and end qualifiers, and the other items that use each file (CC0)
+  flag-rules.json            hand corrections to the flags: files never shown for a polity, or shown only from or to
+                             a year, each with its reason and source
   wikidata-supplement.json   Wikidata snapshot for those states (CC0)
   wikidata-polities.json     Wikidata snapshot for every Cliopatria polity's linked item (CC0)
   wikidata-events.json       Wikidata snapshot of candidate key events (CC0)
@@ -48,6 +53,9 @@ sources/
                              link it replaces and why; accepted links and the ones still without a better article
 tools/build_region.py    python3 build_region.py <region> <cliopatria.geojson> <ne_countries.geojson> <out_dir>
 tools/enrich.py          the cited layers (link check, added states, events), used by build_region.py
+tools/fetch_flags.py     python3 fetch_flags.py <data_dir>: the flags snapshot (sources/wikidata-flags.json)
+tools/flags.py           python3 flags.py <data_dir> [--report]: writes every region's _flags.json from the snapshot
+                         and sources/flag-rules.json; --report lists every statement left out, with the reason
 tools/link_fixes.py      applies sources/link-fixes.json; used by build_region.py, or `python3 link_fixes.py <data_dir>` on a built folder
 tools/cultures.py        cultures from the Wikipedia lists; tools/eras.py the Eras level
 tools/wikipedia.py, wikitext.py, fetch_eras.py, fetch_cultures.py, fetch_periodo.py   Wikipedia and PeriodO snapshots
@@ -231,6 +239,16 @@ They read the snapshots in `sources/` (retrieved 2026-10-17: Wikidata and Period
    - Columns: the places the row names (US states, Canadian provinces and Mexican states are read with a gazetteer from Wikidata; "Greater Antilles" with a quoted definition), else the source's country, else Wikidata coordinates or country, else the places in the first paragraph of its own article, else Peru for the Peruvian table.
    - Tier 2 (shown from the States level) with articles in at least 15 Wikipedia languages, else tier 3 (Detail level). Drawn like added states: pale with a dashed edge.
 
+6. **Flags** (`tools/fetch_flags.py`, `tools/flags.py`, corrections in `sources/flag-rules.json`). The snapshot holds the non-deprecated "flag image" (P41) statements of every item a polity links to (`wd.id`): 570 of 1,478 items have one (1,044 statements). A flag is shown only for the years it belongs to:
+   - a statement with a start (P580) or end (P582) qualifier counts for those years; a missing bound is the polity's own start or end, and a decade or century is read as its whole range;
+   - an undated statement counts for the years in its file title ("Flag of Spain (1873–1874).svg", "Flag of Herat until 1842.svg", "(pre 1808)");
+   - any other undated statement counts for the polity's whole existence only when the polity starts in 1500 or later. Before that, Wikidata's undated flags of a state are mostly modern regional, county or municipal flags, emblems or reconstructions (the Magyars carry today's flag of Hungary, the Kingdom of Northumbria the county flag of Northumberland, the Obotrites a settlement map), so they are left out;
+   - files whose title calls them fictitious, imaginary, hypothetical or a reconstruction are left out (Wikidata dates three "Fictitious Ottoman flag" files to 1299–1844), and so are files that are not images;
+   - where several statements count in one year, a dated one wins over an undated one, then the preferred rank, then the most recent start.
+   - Every undated flag kept for a state from 1500 on (269) was reviewed by hand on 2026-12-09: 17 are excluded (another state's flag, such as North Korea's on the Republic of Korea, or a later provincial, municipal or party flag, such as the FLNKS flag on New Caledonia in 1856–1859) and 13 start at their adoption year, read from the flag's Wikipedia article (Chile 1817, Morocco 1915, Thailand 1917, the Union Flag 1801, the French tricolour 1794, Myanmar 2010 and others). Dated statements and flags with years in their titles are not reviewed one by one.
+   - Result: 523 polities have a flag on the chart (europe 159, americas 75, oceania 31, africa-middle-east 149, asia 109), in 943 runs. The snapshot's `usedBy` (other items with the same file, and their inception) helps to review a flag; it is not a rule, since many later bodies revive a state's flag on purpose (Corsica, the Orange Free State, Estonia).
+   - The app loads Wikimedia's 60 px thumbnail of each file from upload.wikimedia.org (the directory in `dir` is the MD5 of the file name), and the story's "Behind the record" links each file page, which gives its author and licence. The images are not stored with the data yet.
+
 ## Coverage
 
 `_coverage.json` is written by `tools/audit_coverage.py`.
@@ -304,6 +322,10 @@ They read the snapshots in `sources/` (retrieved 2026-10-17: Wikidata and Period
 
 ## Changes
 
+- **2026-12-09, flags (data release 2026.12).**
+  - `sources/wikidata-flags.json`, new: "flag image" (P41) statements of every polity item, read from the Wikidata Query Service on 9 December 2026 by `tools/fetch_flags.py` (the API's `wbgetentities` was rate limited from the build host; the query service gives the same statements with their qualifiers and rank).
+  - `<region>/_flags.json`, new, written by `tools/flags.py` with the rules under **Cited layers**, item 6; `sources/flag-rules.json` holds 17 exclusions and 13 adoption years, each with its reason.
+  - No other file changed.
 - **2026-10-29, stored stories (data release 2026.10).**
   - `stories/en/<region>.json`, new: the English Wikipedia text every story shows, read on 29 October 2026 by `tools/fetch_stories.py`: 5,710 story keys (a key shared by regions is in each region's file, 6,250 entries), 1,103,570 words, each with title, URL, revision, short description and the day it was read; 113 are sections. 5,541 lead images with their author, licence and file page (4,722 files, all freely licensed: the page-image API offers free files only). 36 keys have no text: 28 eras citing a table row with no heading, 5 records with no English article, and 3 titles that now redirect to a section without paragraphs (*Han (state)*, *Middle Archaic*, *Minaeans*); their drawers tell the story from the data.
   - `tools/fetch_stories.py`, new: 20 introductions to a request, sections as the app reads them (`tools/wptext.py`, now shared with `fetch_translation_sources.py`), credits 50 files to a request; another language stores its own articles (`fetch_stories.py data sl`, on a host that can reach that Wikipedia). `--check` is the monthly revision check: current revisions 50 titles to a request, only newer ones re-read, and `stories/<lang>/_changes.json` lists the texts that changed and the translations whose English text is no longer the stored one (on 29 October: 1, *Kingdom of Samoa*).
@@ -479,6 +501,8 @@ for r in europe americas oceania africa-middle-east asia; do
 done
 python3 tools/audit_coverage.py $C $N out/ --json out/_coverage.json
 python3 tools/audit_events.py $N out/ --json out/_coverage.json
+python3 tools/flags.py out/              # flags per region, from sources/wikidata-flags.json
+(cd .. && node scripts/gen-colors.mjs)   # the app's hue per polity (reads data/)
 ```
 
 The snapshots in `sources/` are rebuilt only on purpose (they change when Wikidata, Wikipedia or PeriodO change):
@@ -490,6 +514,7 @@ python3 tools/fetch_events.py sources/wikidata-events.json 12
 python3 tools/fetch_eras.py sources/        # Wikipedia rows of the culture-area periods
 python3 tools/fetch_cultures.py sources/    # Wikipedia culture lists + Wikidata facts
 python3 tools/fetch_periodo.py sources/ $N  # PeriodO cross-check (downloads data.perio.do/d.json)
+python3 tools/fetch_flags.py .              # Wikidata flags (P41) of every polity item, from the query service
 ```
 
 `out/` must contain a copy of `sources/`.
