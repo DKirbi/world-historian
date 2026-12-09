@@ -1,0 +1,10 @@
+/* Shared by the story drawer and the About page: the newspaper's labels (kicker, dateline, section heads)
+   in tracked capitals of the slab. Literata has no small capitals and synthesised ones look thin, so labels
+   use real capitals. See docs/research/typography.md. */
+@mixin label {
+  font-family: var(--font-headline);
+  font-style: normal;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}

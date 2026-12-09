@@ -1,18 +1,12 @@
+@use '../../styles/newsprint' as *;
+
 /* A story, set like a newspaper article.
    Three voices, each with one job: a slab (Roboto Slab) for the headline and the labels, a screen text
    serif (Literata) for reading, and the chart's condensed sans for data (facts, provenance).
    One loud element: the headline. Everything else is quiet. Emphasis comes from the slab, not italics;
    italics stay only where the quoted text has them (titles, foreign words). */
 
-/* Labels — kicker, dateline, section heads — in tracked capitals of the slab. Literata has no small
-   capitals and synthesised ones look thin, so labels use real capitals. */
-@mixin label {
-  font-family: var(--font-headline);
-  font-style: normal;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
+/* Labels — kicker, dateline, section heads — come from the shared newsprint mixin. */
 
 .article {
   --story-measure: 38rem;
