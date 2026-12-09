@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { REGIONS, regionKeys } from './scripts/story-keys.mjs';
+import { projectStats } from './scripts/project-stats.mjs';
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -18,7 +19,8 @@ const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
  *    (data/translations/<lang>/*.json, wherever it was first translated), each unit carrying its batch's
  *    metadata, without the build-only `records` and `notes`.
  * `virtual:story-packs` tells the app which languages have packs, so it asks only for those, and the data
- * release (data/version.json) the Sources panel names.
+ * release (data/version.json) the Sources panel names, and the project's figures the About page prints
+ * (scripts/project-stats.mjs), counted from the data so they follow every release.
  */
 function storyPacks(): Plugin {
   const dataDir = r('./data');
@@ -71,6 +73,7 @@ function storyPacks(): Plugin {
             `export const storyLangs = ${JSON.stringify(storyLangs())};`,
             `export const translationLangs = ${JSON.stringify(trLangs())};`,
             `export const dataVersion = ${JSON.stringify(dataVersion())};`,
+            `export const projectStats = ${JSON.stringify(projectStats(dataDir))};`,
           ].join('\n')
         : null,
     configureServer(server) {

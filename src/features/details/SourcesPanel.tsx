@@ -16,7 +16,7 @@ const laneName = (l: OmittedLane) => (l.naturalEarth.length > 1 ? `${l.label} ($
  */
 export function SourcesPanel({ region }: { region: RegionData }) {
   const i18n = useI18n();
-  const { t, fmt, meta } = i18n;
+  const { t, fmt } = i18n;
   const en = i18n.locale === 'en' ? undefined : 'en';
   const text = regionText(i18n, region.id);
   const openStory = useTimeline((st) => st.openStory);
@@ -198,7 +198,7 @@ export function SourcesPanel({ region }: { region: RegionData }) {
         <p className={s.note}>
           {t('sources.storiesNote', {
             version: dataVersion.version,
-            date: new Date(dataVersion.date).toLocaleDateString(meta.tag, { day: 'numeric', month: 'long', year: 'numeric' }),
+            date: fmt.date(dataVersion.date, { year: true }),
           })}
         </p>
       </section>

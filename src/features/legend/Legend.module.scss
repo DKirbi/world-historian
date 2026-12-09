@@ -45,6 +45,7 @@
 }
 
 .credit {
+  max-width: 100%;
   margin-left: auto;
   height: 28px;
   font-size: var(--fs-xs);
@@ -56,6 +57,15 @@
 @media (max-width: 719px) {
   .keys li:nth-child(n + 3) {
     display: none;
+  }
+  /* the credit wraps instead of widening the page (a wider page moves every fixed layer, dialogs included) */
+  .credit {
+    height: auto;
+    min-height: 28px;
+    padding-block: 4px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
   }
 }
 

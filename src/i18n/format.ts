@@ -33,6 +33,8 @@ export interface Fmt {
   when(e: { year: Year; to?: Year; prec?: number }): string;
   /** "A, B and C" / "A, B in C" */
   list(items: string[]): string;
+  /** A calendar day: "October 29" / "29. oktobra", with the year when asked: "October 29, 2026" / "29. oktobra 2026". */
+  date(iso: string, opts?: { year?: boolean }): string;
 }
 
 const NB = ' ';
@@ -87,6 +89,9 @@ const WORDS: Record<Locale, EraWords> = {
 };
 
 const NUMBER_LOCALE: Record<Locale, string> = { en: 'en-US', sl: 'sl-SI' };
+
+/** Slovenian dates put the month in the genitive ("29. oktobra 2026"); Intl gives the nominative. */
+const SL_MONTHS = ['januarja', 'februarja', 'marca', 'aprila', 'maja', 'junija', 'julija', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
 
 export function createFmt(locale: Locale): Fmt {
   const w = WORDS[locale];
@@ -146,6 +151,18 @@ export function createFmt(locale: Locale): Fmt {
     },
     when: (e) => when(locale, e, yearOut, wdTime),
     list: (items) => lf.format(items),
+    date: (iso, opts) => {
+      // a calendar day, read in UTC so it never shifts with the reader's time zone
+      const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+      if (locale === 'sl')
+        return `${d.getUTCDate()}.${NB}${SL_MONTHS[d.getUTCMonth()]}${opts?.year ? ` ${d.getUTCFullYear()}` : ''}`;
+      return d.toLocaleDateString(NUMBER_LOCALE[locale], {
+        day: 'numeric',
+        month: 'long',
+        ...(opts?.year ? { year: 'numeric' } : {}),
+        timeZone: 'UTC',
+      });
+    },
   };
 }
 

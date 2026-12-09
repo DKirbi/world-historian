@@ -48,6 +48,7 @@ While data is fetched the page shows a loading ring with a label (`components/ui
 | See the same moment as a table | Press **"1500 as a list"**, or Enter on the focused chart. |
 | Read about a state, era or event | Select its block (or a column head's ruler, or search for it). Its story opens on the right, told from the country you selected it in: that column stays in view and framed, the others fade back, and the state is painted in the selection colour in every country. Select anything else to change the story; select a "point of view" in the story (the same state seen from another country, who came before or after) to follow it. Drag the drawer's edge to resize it, ⤢ to read at full width, Esc or ✕ to close. On phones a card links to the Wikipedia article. |
 | Several small states side by side | Where they would be narrower than a tap target (24 px), they gather into one "+N" block; select it for the list, or zoom in to see them apart. |
+| Read about the project | **About** in the header (ⓘ on phones). It opens in the drawer on wide screens and as a modal on phones: the sources and APIs the data is read from, how the Slovenian version was made, the research day by day and the chart's limits. Its figures are counted from the data at build time (`scripts/project-stats.mjs`). |
 | Change the language | **EN / SL** in the header. The choice is remembered and kept in the address (`?lang=sl`). |
 | Narrow the columns | Pick a group chip (Iberia, Andes…) or choose exact countries under **All countries**. |
 | Choose the level of detail | Four levels, from the overview down: **Eras** (the periods of each culture area, as wide blocks), **Empires** (the leading state or culture of each country, merged across neighbouring countries), **States** (states that held at least 20% of a country or 100,000 km² of it, plus a lone smaller one) and **Detail** (every state, culture and key event). The level follows the zoom like a map's; the level control jumps to a level around the year marker. Double-click an era or empire to zoom into it. |
@@ -74,7 +75,7 @@ src/
   state/store.ts           zustand store: lane filter, detail level, events toggle, year marker, the open story,
                            utility panel, drawer size, theme, language, zoom commands
   state/url.ts             story references and their deep links (#region/kind/id/column)
-  components/ui/           design-system primitives: Button, IconButton, Chip, SegmentedControl, Popover, Sheet, Icon, Spinner
+  components/ui/           design-system primitives: Button, IconButton, Chip, SegmentedControl, Popover, Sheet, Modal, Icon, Spinner
   features/
     timeline/              Timeline (container), useTimelineZoom (d3-zoom), TimeAxis, EraBands, LaneHeaders,
                            EraBlocks (level 1), LeaderBlocks (level 2), SpanBlock + StackBlocks (levels 3–4),
@@ -85,7 +86,9 @@ src/
     filters/               FilterBar, PolitySearch (combobox over states and events), CountryPicker
     details/               YearSnapshot (table view), SourcesPanel
     legend/                Legend (key, credit)
-  styles/                  tokens.scss (light + dark tokens), global.scss
+    about/                 About (the project page: figures, sources and APIs, the Slovenian version, research log),
+                           log.ts (the days of the research log)
+  styles/                  tokens.scss (light + dark tokens), global.scss, _newsprint.scss (labels shared by stories and About)
 ```
 
 **Rendering.** The chart is SVG, rendered by React. d3 only does the maths: `d3-scale` for the piecewise time scale and `d3-zoom` for pan and zoom gestures. Only spans that intersect the visible time window and lanes are rendered. This holds up comfortably at the current size (up to ~2,100 spans per region). If later regions push past ~5,000 visible marks, swap `SpanBlock` for a canvas layer behind the same `PlacedSpan` input.
