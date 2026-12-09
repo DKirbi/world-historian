@@ -6,6 +6,7 @@ import { FilterBar } from '@/features/filters/FilterBar';
 import { Timeline } from '@/features/timeline/Timeline';
 import { DrawerHost } from '@/features/story/DrawerHost';
 import { Legend } from '@/features/legend/Legend';
+import { Spinner } from '@/components/ui/Spinner';
 import { AppHeader } from './AppHeader';
 import s from './App.module.scss';
 
@@ -52,7 +53,11 @@ export function App() {
         </>
       ) : (
         <main className={s.status}>
-          {region.status === 'loading' ? i18n.t('app.loading') : i18n.t('app.loadError', { message: region.message })}
+          {region.status === 'loading' ? (
+            <Spinner size="lg" label={i18n.t('app.loading')} />
+          ) : (
+            i18n.t('app.loadError', { message: region.message })
+          )}
         </main>
       )}
     </div>

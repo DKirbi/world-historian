@@ -1,0 +1,55 @@
+# Builds the chart and publishes it on GitHub Pages, the same way as za-govor's demo:
+#   https://dkirbi.github.io/world-historian/
+# The built site goes to the `gh-pages` branch as one fresh commit each time (the branch holds nothing else, so its
+# history never grows with ~22 MB builds). One-time setup in the repository: Settings → Pages → Build and deployment →
+# Source: "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+name: Chart on GitHub Pages
+
+on:
+  push:
+    branches: [main]       # every merge to main republishes the chart; Run workflow does it by hand
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write          # pushes the built site to gh-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Test
+        run: npm test
+
+      # Pages serves the site under /<repository>/, so every script, region chunk and story pack is built for that path.
+      - name: Build
+        run: npm run build -- --base "/${GITHUB_REPOSITORY#*/}/"
+
+      - name: Publish to gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          touch .nojekyll                  # a plain static site: no Jekyll run on GitHub's side
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Chart from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "Published https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/ from ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"

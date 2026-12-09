@@ -1,0 +1,60 @@
+/* A grey ring with a quarter arc turning on it. Colour stays reserved for what the reader picks, so the
+   arc is the secondary ink and the track the grid line. The boot loader in index.html copies these values. */
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}
+
+.ring {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  animation: spin 0.9s linear infinite;
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 3; /* 2 px at 16 px */
+}
+
+.track {
+  stroke: var(--grid);
+}
+
+.arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 28 100;
+}
+
+.lg {
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--fs-md);
+
+  .ring {
+    width: 32px;
+    height: 32px;
+  }
+  .track,
+  .arc {
+    stroke-width: 2.25; /* 3 px at 32 px */
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* global.scss stops every animation for reduced motion; a ring that stands still reads as frozen, so this
+   one keeps turning, slowly. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner .ring {
+    animation-duration: 2.4s !important;
+  }
+}

@@ -11,9 +11,101 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&family=Roboto+Slab:wght@400..700&display=swap"
     />
+    <!-- The boot loader: the Spinner (src/components/ui/Spinner.module.scss) drawn before the app's script has
+         loaded. The built page links the app's stylesheet in the head, so the tokens are there; the fallbacks
+         cover the dev server, which injects the styles with the script. React replaces it on its first render. -->
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+      }
+      .boot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        height: 100%;
+        background: var(--page, #f4f4f1);
+        color: var(--ink-2, #52514e);
+        font: 0.9375rem/1.4 'IBM Plex Sans Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+      }
+      .boot svg {
+        width: 32px;
+        height: 32px;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      .boot circle {
+        fill: none;
+        stroke-width: 2.25;
+      }
+      .boot .track {
+        stroke: var(--grid, #e1e0d9);
+      }
+      .boot .arc {
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-dasharray: 28 100;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot svg {
+          animation-duration: 2.4s !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false">
+          <circle class="track" cx="12" cy="12" r="10" />
+          <circle class="arc" cx="12" cy="12" r="10" pathLength="100" />
+        </svg>
+        <span id="boot-label">Loading the chart…</span>
+      </div>
+    </div>
+    <script>
+      // The boot loader in the reader's language and theme, chosen the way the app will choose them
+      // (detectLocale in src/i18n/locales.ts, the saved theme in src/state/store.ts), so nothing flips on load.
+      (function () {
+        var text = { en: 'Loading the chart…', sl: 'Nalagam časovnico …' }; // app.loading in messages/*.json
+        function ok(x) {
+          return x === 'en' || x === 'sl';
+        }
+        function detect() {
+          try {
+            var q = new URLSearchParams(location.search).get('lang');
+            if (ok(q)) return q;
+            var saved = localStorage.getItem('wht-lang');
+            if (ok(saved)) return saved;
+          } catch (e) {
+            /* no storage: the browser's languages */
+          }
+          var langs = navigator.languages || [navigator.language];
+          for (var i = 0; i < langs.length; i++) {
+            var base = String(langs[i] || '').toLowerCase().split('-')[0];
+            if (ok(base)) return base;
+          }
+          return 'en';
+        }
+        try {
+          var theme = localStorage.getItem('wht-theme');
+          if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          /* no storage: the system theme */
+        }
+        var lang = detect();
+        document.documentElement.lang = lang;
+        document.getElementById('boot-label').textContent = text[lang];
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -3,6 +3,7 @@ import type { RegionData } from '@/data/types';
 import { useI18n } from '@/i18n/useI18n';
 import { useTimeline, type StoryRef } from '@/state/store';
 import { Icon } from '@/components/ui/Icon';
+import { Spinner } from '@/components/ui/Spinner';
 import type { StoryModel } from './templates';
 import { useArticle, useImageCredit, useStoredTranslation } from './useArticle';
 import { articleUrl, headlineFromTitle, type WikiArticle } from './wiki';
@@ -284,7 +285,9 @@ function Summary({
   if (state.status === 'loading' || waiting)
     return (
       <div className={s.pending} aria-busy="true">
-        <p className={s.note}>{t('story.loading')}</p>
+        <p className={s.note}>
+          <Spinner label={t('story.loading')} />
+        </p>
         <span className={s.line} />
         <span className={s.line} />
         <span className={s.line} data-short />

@@ -78,7 +78,7 @@ At full width the article becomes a page: the summary sets in two newspaper colu
 
 | State | Shown |
 |---|---|
-| Loading | "Fetching the article from Wikipedia…" over three grey type lines (a stored story shows almost at once: one pack per region) |
+| Loading | The loading ring (`Spinner`, 16 px) with "Loading the article from Wikipedia…" over three grey type lines (a stored story shows almost at once once its region's pack is in; the first story of a region waits for the pack) |
 | Ready | Summary paragraphs, drop cap, [1] at the end |
 | Reader's language has no article, a stored translation exists | The translation, under a **PREVOD UI / AI translation** tag (sparkle icon + text) and a note that it was translated by AI and not yet reviewed; **Show the English original** swaps in the English text it was made from. Source [1] cites the translated revision and the date |
 | Reader's language has no article | English summary with `lang="en"` and a note saying so |
@@ -97,7 +97,7 @@ At full width the article becomes a page: the summary sets in two newspaper colu
 
 ## Phones (< 720 px)
 
-For now a phone shows a compact card instead of the drawer: kicker, headline, dateline and **Read on Wikipedia** (the article in the reader's language, else English). The full drawer comes to phones later; the same story model will drive it.
+For now a phone shows a compact card instead of the drawer: kicker, headline, dateline and **Read on Wikipedia** (the article in the reader's language, else English; the loading ring with "Loading the article link…" while the link is looked up). The full drawer comes to phones later; the same story model will drive it.
 
 ## Templates
 
