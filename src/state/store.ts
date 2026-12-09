@@ -9,8 +9,8 @@ export type { StoryRef } from './url';
 
 export type LaneFilter = { kind: 'all' } | { kind: 'group'; group: string } | { kind: 'custom'; lanes: string[] };
 
-/** Utility panels that share the drawer with stories. */
-export type Panel = { kind: 'none' } | { kind: 'year' } | { kind: 'sources' };
+/** Utility panels that share the drawer with stories. `about` is the project's own page (a modal on phones). */
+export type Panel = { kind: 'none' } | { kind: 'year' } | { kind: 'sources' } | { kind: 'about' };
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -159,11 +159,12 @@ export const useTimeline = create<TimelineState>((set, get) => ({
     writeHash(get().regionId, null, history);
     set({ story: null, drawer: { ...get().drawer, full: false } });
   },
+  // A panel opens in the side view, even after a story read at full width.
   openPanel: (panel) => {
     if (get().story) writeHash(get().regionId, null, 'push');
-    set({ panel, story: null });
+    set({ panel, story: null, drawer: { ...get().drawer, full: false } });
   },
-  closePanel: () => set({ panel: { kind: 'none' } }),
+  closePanel: () => set({ panel: { kind: 'none' }, drawer: { ...get().drawer, full: false } }),
   setDrawer: (d) => {
     const drawer = { ...get().drawer, ...d };
     if (d.width !== undefined) {
