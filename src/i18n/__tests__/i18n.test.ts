@@ -96,6 +96,12 @@ describe('formatting', () => {
     expect(nb(slF.when({ year: 1620, prec: 8 }))).toBe('v 1620. letih');
     expect(nb(slF.when({ year: 1200, prec: 7 }))).toBe('okoli leta 1200');
   });
+  it('writes calendar days, Slovenian months in the genitive', () => {
+    expect(enF.date('2026-10-29')).toBe('October 29');
+    expect(enF.date('2026-10-29', { year: true })).toBe('October 29, 2026');
+    expect(nb(slF.date('2026-10-29'))).toBe('29. oktobra');
+    expect(nb(slF.date('2026-03-01', { year: true }))).toBe('1. marca 2026');
+  });
   it('never breaks a line inside a Slovenian era abbreviation', () => {
     expect(slF.year(-27)).toBe('27 pr. n. št.');
   });
