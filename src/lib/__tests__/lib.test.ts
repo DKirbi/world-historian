@@ -307,3 +307,61 @@ describe('levels', () => {
     expect(byId.egypt.endsAtNext).toBe(false); // 'after' starts the year after, not in the same year
   });
 });
+
+import { flagAt, flagPage, flagUrl } from '../flags';
+import { areaHues } from '../eraHues';
+import { polityHue, HUE_COUNT } from '@/features/timeline/colors';
+import type { FlagRun } from '@/data/types';
+
+describe('flags', () => {
+  const run = (from: number, to: number, file: string): FlagRun => ({ from, to, file, dir: 'a/ab', basis: 'dated' });
+  const runs = [run(1659, 1675, 'A.svg'), run(1676, 1796, 'B.svg'), run(1800, 1805, 'C.png')];
+
+  it('finds the run of a year, and none between runs or outside', () => {
+    expect(flagAt(runs, 1659)?.file).toBe('A.svg');
+    expect(flagAt(runs, 1700)?.file).toBe('B.svg');
+    expect(flagAt(runs, 1805)?.file).toBe('C.png');
+    expect(flagAt(runs, 1798)).toBeUndefined();
+    expect(flagAt(runs, 1500)).toBeUndefined();
+    expect(flagAt(undefined, 1700)).toBeUndefined();
+  });
+
+  it('builds Commons thumbnail URLs: SVGs as PNG, at a standard width', () => {
+    expect(flagUrl({ file: 'Flag of Republic of Venice (1659-1675).svg', dir: '2/27' })).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Flag_of_Republic_of_Venice_(1659-1675).svg/60px-Flag_of_Republic_of_Venice_(1659-1675).svg.png',
+    );
+    expect(flagUrl({ file: 'Flag of Champa.jpg', dir: 'c/c1' }, 40)).toMatch(/\/40px-Flag_of_Champa\.jpg$/);
+    expect(flagPage({ file: 'Flag of Côte d’Ivoire.svg' })).toBe(
+      'https://commons.wikimedia.org/wiki/File:Flag_of_C%C3%B4te_d%E2%80%99Ivoire.svg',
+    );
+  });
+});
+
+describe('hues', () => {
+  it('gives a state the same hue every time, within the palette', () => {
+    expect(polityHue('spanish-empire')).toBe(polityHue('spanish-empire'));
+    for (const id of ['spanish-empire', 'not-in-the-data', 'x']) {
+      expect(polityHue(id)).toBeGreaterThanOrEqual(0);
+      expect(polityHue(id)).toBeLessThan(HUE_COUNT);
+    }
+  });
+
+  it('gives neighbouring culture areas different hues, and one hue to all periods of an area', () => {
+    const era = (id: string, area: string, from: number, to: number, lanes: string[]) =>
+      ({ id, area, name: id, from, to, lanes, leaders: [], leadersBy: null }) as Era;
+    const eras = [
+      era('a1', 'a', -1000, 0, ['x', 'y']),
+      era('a2', 'a', 1, 500, ['x', 'y']),
+      era('b1', 'b', -800, 300, ['z']),
+      era('c1', 'c', 501, 1500, ['x']), // same column as a, right after it
+      era('d1', 'd', -1000, 1500, ['far']),
+    ];
+    const index = new Map(['x', 'y', 'z', 'gap', 'far'].map((l, i) => [l, i]));
+    const h = areaHues(eras, index);
+    expect(h.size).toBe(4);
+    expect(h.get('a')).not.toBe(h.get('b'));
+    expect(h.get('a')).not.toBe(h.get('c'));
+    // not even the hue next to a neighbour's on the wheel, while the palette has room
+    expect([1, 11]).not.toContain(Math.abs(h.get('a')! - h.get('b')!));
+  });
+});

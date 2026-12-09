@@ -1,8 +1,11 @@
 import { memo } from 'react';
+import type { FlagRun } from '@/data/types';
 import type { PlacedSpan } from '@/lib/pack';
+import { flagAt } from '@/lib/flags';
 import type { TimeScale } from '@/lib/time';
 import { LINE_H, wrapLabel } from '@/lib/labels';
 import { blockColors } from './colors';
+import { BlockFlag, FLAG_INDENT, FLAG_MIN_W } from './BlockFlag';
 import s from './Timeline.module.scss';
 
 interface Props {
@@ -16,6 +19,8 @@ interface Props {
   name: string;
   /** The state whose story is open: painted in the selection colour. */
   selected: boolean;
+  /** The state's flags by years (Wikidata), if it has any. */
+  flags?: readonly FlagRun[];
   ringed: boolean;
   dimmed: boolean;
   onEnter: (p: PlacedSpan, e: React.PointerEvent) => void;
@@ -33,6 +38,7 @@ export const SpanBlock = memo(function SpanBlock({
   charW,
   name,
   selected,
+  flags,
   ringed,
   dimmed,
   onEnter,
@@ -56,16 +62,31 @@ export const SpanBlock = memo(function SpanBlock({
   const visH = visBottom - visTop;
   let label: JSX.Element | null = null;
   if (w >= 30 && visH >= 15) {
-    const lines = wrapLabel(name, Math.floor((w - 10) / charW), Math.min(3, Math.floor((visH - 4) / LINE_H)));
+    // the flag of the years at the top of the visible part, so it changes as the block scrolls by
+    const flag =
+      w >= FLAG_MIN_W
+        ? flagAt(flags, Math.max(span.from, Math.min(span.to, Math.floor(scale.invert(visTop)))))
+        : undefined;
+    const indent = flag ? FLAG_INDENT : 0;
+    const lines = wrapLabel(name, Math.floor((w - 10 - indent) / charW), Math.min(3, Math.floor((visH - 4) / LINE_H)));
     const y = Math.min(visTop, visBottom - lines.length * LINE_H - 4) + 13;
     label = (
-      <text className={s.blockLabel} x={x + 6} y={y} style={{ fill: ink }} data-strong={selected ? '' : undefined}>
-        {lines.map((l, i) => (
-          <tspan key={i} x={x + 6} dy={i ? LINE_H : 0}>
-            {l}
-          </tspan>
-        ))}
-      </text>
+      <>
+        {flag && <BlockFlag run={flag} x={x + 6} y={y} />}
+        <text
+          className={s.blockLabel}
+          x={x + 6 + indent}
+          y={y}
+          style={{ fill: ink }}
+          data-strong={selected ? '' : undefined}
+        >
+          {lines.map((l, i) => (
+            <tspan key={i} x={x + 6 + indent} dy={i ? LINE_H : 0}>
+              {l}
+            </tspan>
+          ))}
+        </text>
+      </>
     );
   } else if (w >= 14 && visH >= 72) {
     const [line] = wrapLabel(name, Math.floor((visH - 12) / charW), 1);

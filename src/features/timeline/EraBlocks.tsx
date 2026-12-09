@@ -1,14 +1,17 @@
-import { memo } from 'react';
+import { memo, type CSSProperties } from 'react';
 import type { Era } from '@/data/types';
 import type { PlacedEra } from '@/lib/levels';
 import type { TimeScale } from '@/lib/time';
 import { LINE_H, truncate, wrapLabel } from '@/lib/labels';
+import { hueVar } from './colors';
 import s from './Timeline.module.scss';
 
 interface Props {
   placed: PlacedEra[];
   /** Position of each era within its area, for the alternating tone. */
   toneOf: Map<string, 1 | 2>;
+  /** Pastel hue of the era's culture area. */
+  hueOf: (era: Era) => number;
   laneW: number;
   scale: TimeScale;
   viewH: number;
@@ -29,10 +32,11 @@ interface Props {
   onZoom: (p: PlacedEra) => void;
 }
 
-/** The Eras level: one block per culture-area period, spanning that area's columns. */
+/** The Eras level: one block per culture-area period, spanning that area's columns, in the area's hue. */
 export const EraBlocks = memo(function EraBlocks({
   placed,
   toneOf,
+  hueOf,
   laneW,
   scale,
   viewH,
@@ -82,6 +86,7 @@ export const EraBlocks = memo(function EraBlocks({
             data-hovered={hoveredId === era.id || undefined}
             data-selected={selectedId === era.id || undefined}
             data-dimmed={isDimmed(p) || undefined}
+            style={{ '--era-1': hueVar(hueOf(era), 'e1'), '--era-2': hueVar(hueOf(era), 'e2') } as CSSProperties}
             onPointerEnter={(e) => e.pointerType === 'mouse' && onEnter(era, e)}
             onPointerLeave={onLeave}
             onClick={(e) => {

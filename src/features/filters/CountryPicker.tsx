@@ -5,6 +5,7 @@ import { groupName } from '@/i18n/regionText';
 import { useTimeline } from '@/state/store';
 import { Button } from '@/components/ui/Button';
 import { Popover } from '@/components/ui/Popover';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import s from './FilterBar.module.scss';
 
 interface Props {
@@ -57,6 +58,7 @@ export function CountryPicker({ lanes, visible }: Props) {
                   checked={visibleIds.includes(l.id)}
                   onChange={() => toggleLane(l.id, allIds, visibleIds)}
                 />
+                <CountryFlag laneId={l.id} noFlagLabel={t('flag.none')} />
                 <span>{i18n.lane(l)}</span>
               </label>
             ))}

@@ -1,0 +1,56 @@
+/* Today's flags: 3:2, a hairline so white flags (Japan, Cyprus) keep their edge on any surface. */
+.flag {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: -2px;
+}
+.sm {
+  --flag-w: 16px;
+  --flag-h: 11px;
+}
+.md {
+  --flag-w: 21px;
+  --flag-h: 14px;
+}
+.svg {
+  display: block;
+  width: var(--flag-w);
+  height: var(--flag-h);
+  border-radius: 2px;
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 0.5px var(--hairline),
+    0 0 0 1px rgba(11, 11, 11, 0.06);
+  overflow: hidden;
+}
+svg.svg {
+  background: none;
+}
+
+/* Several island countries in one column: flags overlap like a fanned deck, first on top. */
+.stack {
+  .svg {
+    box-shadow:
+      0 0 0 1px var(--surface),
+      0 0 0 1.5px var(--hairline);
+  }
+  .svg + .svg {
+    margin-left: calc(var(--flag-w) * -0.55);
+  }
+  .svg:nth-child(1) {
+    z-index: 3;
+  }
+  .svg:nth-child(2) {
+    z-index: 2;
+  }
+}
+
+/* A column that shows no flag on purpose (disputed status): an empty, dashed frame keeps names aligned. */
+.none {
+  width: var(--flag-w);
+  height: var(--flag-h);
+  border: 1px dashed var(--muted);
+  border-radius: 2px;
+  opacity: 0.7;
+}

@@ -31,6 +31,17 @@
   background: var(--fill);
 }
 
+/* A few boxes read as one sample: hues of different states, or the two tones of one area's eras. */
+.pair {
+  display: inline-flex;
+  gap: 2px;
+
+  .box {
+    width: 9px;
+    border-radius: 2px;
+  }
+}
+
 .highlights {
   display: flex;
   flex-wrap: wrap;

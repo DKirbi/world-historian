@@ -4,8 +4,8 @@ declare module 'virtual:story-packs' {
   export const storyLangs: string[];
   /** Languages with stored translations (translations/<lang>/<region>.json). */
   export const translationLangs: string[];
-  /** The data release (data/version.json). */
-  export const dataVersion: { version: string; date: string };
+  /** The data release (data/version.json), and the day its stored story texts were read. */
+  export const dataVersion: { version: string; date: string; storiesRead: string };
   /** The project's figures, counted from the data at build time (scripts/project-stats.mjs). */
   export const projectStats: import('../scripts/project-stats.mjs').ProjectStats;
 }

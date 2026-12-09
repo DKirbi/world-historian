@@ -4,6 +4,7 @@ import type { I18n, MessageKey } from '@/i18n/i18n';
 import { useI18n } from '@/i18n/useI18n';
 import { useTimeline } from '@/state/store';
 import { Icon } from '@/components/ui/Icon';
+import { flagPage } from '@/lib/flags';
 import s from '@/features/details/details.module.scss';
 
 /**
@@ -322,6 +323,24 @@ export function PolityRecord({ region, id }: { region: RegionData; id: string })
               .
             </li>
             {polity.supplement.dateNote && <li lang={i18n.locale === 'en' ? undefined : 'en'}>{polity.supplement.dateNote}</li>}
+          </ul>
+        </section>
+      )}
+
+      {region.flags[id] && (
+        <section className={s.section}>
+          <h4 className={s.h3}>{t('record.flags')}</h4>
+          <p className={s.note}>{t('record.flagsIntro')}</p>
+          <ul className={s.notes}>
+            {region.flags[id].map((r) => (
+              <li key={`${r.from}|${r.file}`}>
+                <span className={s.years}>{i18n.fmt.range(r.from, r.to)}</span>:{' '}
+                <a href={flagPage(r)} target="_blank" rel="noreferrer" lang="en">
+                  {r.file.replace(/\.(svg|png|jpe?g|gif)$/i, '')}
+                </a>{' '}
+                <span className={s.linkMeta}>{t(`record.flagBasis.${r.basis}`)}</span>
+              </li>
+            ))}
           </ul>
         </section>
       )}

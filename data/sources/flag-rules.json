@@ -1,0 +1,37 @@
+{
+ "note": "Hand corrections to the flags read from Wikidata (sources/wikidata-flags.json), applied by tools/flags.py. exclude: a file never shown for that polity (or for any polity, without `polity`). limit: a file shown only from / to a year, with the source of that year. Found by reviewing every undated flag of a state starting in 1500 or later (2026-12-09); the others are not reviewed one by one.",
+ "exclude": [
+  {"polity": "republic-of-korea", "file": "Flag of North Korea (Naenara Oct 2026).svg", "reason": "the flag of North Korea"},
+  {"polity": "republic-of-yemen", "file": "Flag of South Yemen.svg", "reason": "the flag of South Yemen (1967–1990), not of the unified Republic of Yemen"},
+  {"polity": "lebanon", "file": "Flag of Syria French mandate.svg", "reason": "the flag of the French Mandate of Syria"},
+  {"polity": "mexico", "file": "Bandera de la República Central Mexicana.svg", "reason": "the flag of the Centralist Republic of Mexico (1835–1846)"},
+  {"polity": "republic-of-vietnam", "file": "Flag of Vietnam.svg", "reason": "the flag of North Vietnam and of today's Vietnam, not of South Vietnam"},
+  {"polity": "haiti", "file": "Flag of the First Empire of Haiti.svg", "reason": "the First Empire of Haiti began in 1804, after this record ends (1802)"},
+  {"polity": "burma-1948", "file": "Flag of Myanmar.svg", "reason": "adopted in 2010, after this record ends (1989)", "source": "https://en.wikipedia.org/wiki/Flag_of_Myanmar"},
+  {"polity": "new-caledonia", "file": "Flag of FLNKS.svg", "reason": "the flag of the FLNKS, a party founded in 1984, not of New Caledonia in 1856–1859"},
+  {"polity": "chiangmai", "file": "Flag of Chiang Mai City Municipality.svg", "reason": "the flag of today's city municipality"},
+  {"polity": "serbs", "file": "Flag of Serbia.svg", "reason": "today's state flag of Serbia, with its present coat of arms"},
+  {"polity": "tsardom-of-russia", "file": "Flag of Russia.svg", "reason": "today's tricolour; the Tsardom's dated flags in Wikidata are kept"},
+  {"polity": "qatar-dynasty", "file": "Flag of Qatar.svg", "reason": "today's flag, adopted in 1971", "source": "https://en.wikipedia.org/wiki/Flag_of_Qatar"},
+  {"polity": "qatar", "file": "Flag of Qatar.svg", "reason": "today's flag, adopted in 1971", "source": "https://en.wikipedia.org/wiki/Flag_of_Qatar"},
+  {"polity": "kelantan", "file": "Flag of Kelantan.svg", "reason": "the flag of today's Malaysian state"},
+  {"polity": "negeri-sembilan", "file": "Flag of Negeri Sembilan.svg", "reason": "the flag of today's Malaysian state"},
+  {"polity": "kedah-perlis-district", "file": "Flag of Perlis.svg", "reason": "the flag of today's Malaysian state of Perlis"},
+  {"polity": "sultanate-of-banten", "file": "Flag of Banten.svg", "reason": "the flag of today's Indonesian province of Banten"}
+ ],
+ "limit": [
+  {"polity": "morocco", "file": "Flag of Morocco.svg", "from": 1915, "reason": "the green star was added on 17 November 1915", "source": "https://en.wikipedia.org/wiki/Flag_of_Morocco"},
+  {"polity": "kingdom-of-bhutan", "file": "Flag of Bhutan.svg", "from": 1969, "reason": "the flag reached its current form in 1969", "source": "https://en.wikipedia.org/wiki/Flag_of_Bhutan"},
+  {"polity": "republic-of-chile", "file": "Flag of Chile.svg", "from": 1817, "reason": "adopted on 18 October 1817", "source": "https://en.wikipedia.org/wiki/Flag_of_Chile"},
+  {"polity": "guatemala", "file": "Flag of Guatemala.svg", "from": 1871, "reason": "the blue and white vertical triband dates from 17 August 1871 (its emblem was last revised in 1997)", "source": "https://en.wikipedia.org/wiki/Flag_of_Guatemala"},
+  {"polity": "bolivia", "file": "Flag of Bolivia.svg", "from": 1851, "reason": "adopted on 31 October 1851", "source": "https://en.wikipedia.org/wiki/Flag_of_Bolivia"},
+  {"polity": "rattanakosin-kingdom", "file": "Flag of Thailand.svg", "from": 1917, "reason": "the tricolour was adopted on 28 September 1917", "source": "https://en.wikipedia.org/wiki/Flag_of_Thailand"},
+  {"polity": "british-colonial-empire", "file": "Flag of the United Kingdom (3-5).svg", "from": 1801, "reason": "the current Union Flag dates from 1 January 1801", "source": "https://en.wikipedia.org/wiki/Union_Flag"},
+  {"polity": "british-empire", "file": "Flag of the United Kingdom (3-5).svg", "from": 1801, "reason": "the current Union Flag dates from 1 January 1801", "source": "https://en.wikipedia.org/wiki/Union_Flag"},
+  {"polity": "french-india", "file": "Flag of France.svg", "from": 1794, "reason": "the blue-white-red tricolour dates from 15 February 1794", "source": "https://en.wikipedia.org/wiki/Flag_of_France"},
+  {"polity": "republic-of-cabo-verde", "file": "Flag of Cape Verde (10-17).svg", "from": 1992, "reason": "adopted on 25 September 1992", "source": "https://en.wikipedia.org/wiki/Flag_of_Cape_Verde"},
+  {"polity": "burkina-faso", "file": "Flag of Burkina Faso.svg", "from": 1984, "reason": "adopted on 4 August 1984", "source": "https://en.wikipedia.org/wiki/Flag_of_Burkina_Faso"},
+  {"polity": "union-of-myanmar", "file": "Flag of Myanmar.svg", "from": 2010, "reason": "adopted on 21 October 2010", "source": "https://en.wikipedia.org/wiki/Flag_of_Myanmar"},
+  {"polity": "turkish-republic-of-northern-cyprus", "file": "Flag of the Turkish Republic of Northern Cyprus.svg", "from": 1984, "reason": "adopted on 7 March 1984", "source": "https://en.wikipedia.org/wiki/Flag_of_Northern_Cyprus"}
+ ]
+}
