@@ -1,9 +1,12 @@
 import type { CSSProperties } from 'react';
-import type { Era, Lane, Span, Year } from '@/data/types';
+import type { Era, FlagRun, Lane, Span, Year } from '@/data/types';
+import { flagAt } from '@/lib/flags';
 import { spansAt } from '@/lib/spans';
 import { useI18n } from '@/i18n/useI18n';
 import { groupName } from '@/i18n/regionText';
-import { blockColors } from './colors';
+import { CountryFlag } from '@/components/ui/CountryFlag';
+import { blockColors, hueVar } from './colors';
+import { FlagImg } from './BlockFlag';
 import s from './Timeline.module.scss';
 
 interface Props {
@@ -25,6 +28,10 @@ interface Props {
   /** At the Eras level, each head names the period of its column at the year marker instead. */
   eraFor?: (laneId: string) => Era | undefined;
   onEra?: (era: Era, laneId: string) => void;
+  /** Pastel hue of an era's culture area. */
+  eraHue?: (era: Era) => number;
+  /** Flags of states by id (Wikidata): the ruler's flag of the marker's year sits by its name. */
+  flags?: Record<string, FlagRun[]>;
 }
 
 /**
@@ -47,6 +54,8 @@ export function LaneHeaders({
   onSelect,
   eraFor,
   onEra,
+  eraHue,
+  flags,
 }: Props) {
   const i18n = useI18n();
   const { t } = i18n;
@@ -89,6 +98,7 @@ export function LaneHeaders({
             const colors = ruler ? blockColors(ruler, selectedId === ruler.id) : null;
             const name = i18n.lane(lane);
             const rulerName = ruler ? i18n.polity(ruler) : '';
+            const rulerFlag = ruler && laneW >= 120 ? flagAt(flags?.[ruler.id], cursorYear) : undefined;
             return (
               <div
                 key={lane.id}
@@ -100,7 +110,8 @@ export function LaneHeaders({
                   className={s.laneName}
                   title={lane.naturalEarth && lane.naturalEarth.length > 1 ? `${name}: ${lane.naturalEarth.join(', ')}` : name}
                 >
-                  {name}
+                  <CountryFlag laneId={lane.id} noFlagLabel={t('flag.none')} />
+                  <span className={s.laneNameText}>{name}</span>
                 </div>
                 {eraFor ? (
                   era ? (
@@ -112,7 +123,7 @@ export function LaneHeaders({
                     >
                       <span
                         className={s.rulerSwatch}
-                        style={{ '--swatch': 'var(--era-2)' } as CSSProperties}
+                        style={{ '--swatch': eraHue ? hueVar(eraHue(era), 'e2') : 'var(--era-2)' } as CSSProperties}
                         aria-hidden="true"
                       />
                       <span className={s.rulerName}>{eraName(era)}</span>
@@ -134,6 +145,7 @@ export function LaneHeaders({
                       style={{ '--swatch': colors!.fill } as CSSProperties}
                       aria-hidden="true"
                     />
+                    {rulerFlag && <FlagImg run={rulerFlag} />}
                     <span className={s.rulerName}>{rulerName}</span>
                     {others.length > 0 && <span className={s.rulerMore}>+{others.length}</span>}
                   </button>

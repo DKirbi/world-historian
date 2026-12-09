@@ -247,6 +247,25 @@ export interface Polity {
   culture?: CultureInfo;
 }
 
+/** A run of years in which a polity's flag is shown, from Wikidata P41 (data/<region>/_flags.json). */
+export interface FlagRun {
+  from: Year;
+  to: Year;
+  /** Commons file name. */
+  file: string;
+  /** The file's directory on upload.wikimedia.org (first one and two hex digits of the MD5 of its name). */
+  dir: string;
+  /** dated: the statement's start/end · title: years in the file title · undated: a state from 1500 on. */
+  basis: 'dated' | 'title' | 'undated';
+}
+export interface FlagsFile {
+  region: string;
+  source: string;
+  retrieved: string;
+  note: string;
+  flags: Record<string, FlagRun[]>;
+}
+
 export interface ReviewItem {
   id: string;
   name: string;
@@ -325,4 +344,8 @@ export interface RegionData {
   cited?: RegionIndexFile['cited'];
   eras: Era[];
   eraAreas: Record<string, EraArea>;
+  /** Flags of polities by id, as runs of years (absent for polities without a flag). */
+  flags: Record<string, FlagRun[]>;
+  /** Day the flags were read from Wikidata. */
+  flagsRetrieved?: string;
 }

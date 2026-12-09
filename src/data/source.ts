@@ -1,5 +1,6 @@
 import type {
   ErasFile,
+  FlagsFile,
   HistEvent,
   Lane,
   PeriodFile,
@@ -28,6 +29,7 @@ export function assembleRegion(regionId: string, read: (path: string) => unknown
   const polityFile = read(`${base}_polities.json`) as PolitiesFile;
   const reviewFile = read(`${base}_review.json`) as ReviewFile | undefined;
   const erasFile = read(`${base}_eras.json`) as ErasFile | undefined;
+  const flagsFile = read(`${base}_flags.json`) as FlagsFile | undefined;
 
   const lanes: Lane[] = [...index.lanes].sort((a, b) => a.order - b.order);
   const spansByLane: Record<string, Span[]> = {};
@@ -76,6 +78,8 @@ export function assembleRegion(regionId: string, read: (path: string) => unknown
     cited: index.cited,
     eras: erasFile?.eras ?? [],
     eraAreas: Object.fromEntries((erasFile?.areas ?? []).map((a) => [a.id, a])),
+    flags: flagsFile?.flags ?? {},
+    flagsRetrieved: flagsFile?.retrieved,
   };
 }
 

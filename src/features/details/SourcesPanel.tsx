@@ -198,7 +198,16 @@ export function SourcesPanel({ region }: { region: RegionData }) {
         <p className={s.note}>
           {t('sources.storiesNote', {
             version: dataVersion.version,
-            date: fmt.date(dataVersion.date, { year: true }),
+            date: fmt.date(dataVersion.storiesRead, { year: true }),
+          })}
+        </p>
+      </section>
+      <section className={s.section}>
+        <h3 className={s.h3}>{t('sources.flags')}</h3>
+        <p className={s.note}>
+          {t('sources.flagsNote', {
+            n: Object.keys(region.flags).length,
+            date: region.flagsRetrieved ? fmt.date(region.flagsRetrieved, { year: true }) : '–',
           })}
         </p>
       </section>
@@ -249,6 +258,7 @@ export function SourcesPanel({ region }: { region: RegionData }) {
           ))}
           {added.length > 0 && <li>{t('sources.read.unmapped')}</li>}
           {nEvents > 0 && <li>{t('sources.read.events')}</li>}
+          <li>{t('sources.read.flags')}</li>
         </ul>
       </section>
     </>

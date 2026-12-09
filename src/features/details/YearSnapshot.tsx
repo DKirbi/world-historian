@@ -6,7 +6,10 @@ import { selectLanes, useTimeline } from '@/state/store';
 import { useI18n } from '@/i18n/useI18n';
 import { groupName } from '@/i18n/regionText';
 import { IconButton } from '@/components/ui/Button';
+import { CountryFlag } from '@/components/ui/CountryFlag';
 import { blockColors } from '@/features/timeline/colors';
+import { FlagImg } from '@/features/timeline/BlockFlag';
+import { flagAt } from '@/lib/flags';
 import s from './details.module.scss';
 
 /** Table view of the chart at the year marker: every visible country and who held it. */
@@ -60,7 +63,10 @@ export function YearSnapshot({ region }: { region: RegionData }) {
               <tr key={lane.id} data-group-start={newGroup || undefined}>
                 <th scope="row">
                   {newGroup && <span className={s.groupTag}>{groupName(i18n, lane.group)}</span>}
-                  {i18n.lane(lane)}
+                  <span className={s.country}>
+                    <CountryFlag laneId={lane.id} noFlagLabel={t('flag.none')} />
+                    {i18n.lane(lane)}
+                  </span>
                 </th>
                 <td>
                   {spans.length === 0 && <span className={s.muted}>{t('year.none')}</span>}
@@ -72,6 +78,10 @@ export function YearSnapshot({ region }: { region: RegionData }) {
                           style={{ '--swatch': blockColors(sp).fill } as CSSProperties}
                           aria-hidden="true"
                         />
+                        {(() => {
+                          const f = flagAt(region.flags[sp.id], cursorYear);
+                          return f ? <FlagImg run={f} /> : null;
+                        })()}
                         <button
                           type="button"
                           className={s.inlineLink}

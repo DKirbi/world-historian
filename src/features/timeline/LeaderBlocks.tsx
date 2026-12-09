@@ -1,9 +1,11 @@
 import { memo } from 'react';
-import type { Span } from '@/data/types';
+import type { FlagRun, Span } from '@/data/types';
+import { flagAt } from '@/lib/flags';
 import type { Segment } from '@/lib/levels';
 import type { TimeScale } from '@/lib/time';
 import { LINE_H, wrapLabel } from '@/lib/labels';
 import { blockColors } from './colors';
+import { BlockFlag, FLAG_INDENT, FLAG_MIN_W } from './BlockFlag';
 import s from './Timeline.module.scss';
 
 interface Props {
@@ -19,6 +21,8 @@ interface Props {
   nameOf: (span: Span) => string;
   /** The state whose story is open. */
   selectedId: string | null;
+  /** Flags of states by id (Wikidata). */
+  flags: Record<string, FlagRun[]>;
   /** Lanes faded back while a story about another country is open. */
   isDimmed: (laneIndex: number, span: Span) => boolean;
   hoveredId?: string;
@@ -47,6 +51,7 @@ export const LeaderBlocks = memo(function LeaderBlocks({
   charW,
   nameOf,
   selectedId,
+  flags,
   isDimmed,
   hoveredId,
   onEnter,
@@ -81,13 +86,21 @@ export const LeaderBlocks = memo(function LeaderBlocks({
         let run = 1;
         while (j + run <= last + 1 && same(j + run, seg, year, year)) run += 1;
         const w = run * laneW;
-        const lines = wrapLabel(nameOf(span), Math.floor((w - 12) / charW), Math.min(3, Math.floor((visH - 4) / LINE_H)));
+        const flag = w >= FLAG_MIN_W ? flagAt(flags[span.id], Math.min(seg.to, year)) : undefined;
+        const indent = flag ? FLAG_INDENT : 0;
+        const lines = wrapLabel(nameOf(span), Math.floor((w - 12 - indent) / charW), Math.min(3, Math.floor((visH - 4) / LINE_H)));
         const y = Math.min(visTop, visTop + visH - lines.length * LINE_H - 4) + 13;
+        if (flag)
+          labels.push(
+            <g key={`f|${j}|${span.id}|${seg.from}`} className={s.flagWrap} data-dimmed={dimmed || undefined}>
+              <BlockFlag run={flag} x={x0 + 6} y={y} />
+            </g>,
+          );
         labels.push(
           <text
             key={`l|${j}|${span.id}|${seg.from}`}
             className={s.blockLabel}
-            x={x0 + 6}
+            x={x0 + 6 + indent}
             y={y}
             style={{ fill: ink }}
             data-strong={selected ? '' : undefined}
@@ -95,7 +108,7 @@ export const LeaderBlocks = memo(function LeaderBlocks({
             pointerEvents="none"
           >
             {lines.map((l, i) => (
-              <tspan key={i} x={x0 + 6} dy={i ? LINE_H : 0}>
+              <tspan key={i} x={x0 + 6 + indent} dy={i ? LINE_H : 0}>
                 {l}
               </tspan>
             ))}

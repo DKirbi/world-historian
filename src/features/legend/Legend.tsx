@@ -5,9 +5,13 @@ import { useI18n } from '@/i18n/useI18n';
 import { regionText } from '@/i18n/regionText';
 import { Button } from '@/components/ui/Button';
 import { LEVELS } from '@/lib/levels';
+import { hueVar } from '@/features/timeline/colors';
 import s from './Legend.module.scss';
 
 const TIERS = [1, 2, 3] as const;
+/** Hues shown in the key: spread over the wheel; KEY_HUE stands for "one state" in the share key. */
+const SAMPLE_HUES = [0, 3, 6, 9];
+const KEY_HUE = 7;
 
 /** Key to the encodings, how to read a block, and the source credit. */
 export function Legend({ region }: { region: RegionData }) {
@@ -18,6 +22,7 @@ export function Legend({ region }: { region: RegionData }) {
   const showEvents = useTimeline((st) => st.showEvents);
   const level = useTimeline((st) => st.level);
   const hasEvents = useMemo(() => Object.keys(region.events).length > 0, [region.events]);
+  const hasFlags = useMemo(() => Object.keys(region.flags).length > 0, [region.flags]);
   const hasUnmapped = useMemo(
     () => Object.values(region.spansByLane).some((spans) => spans.some((sp) => sp.extent === 'unknown')),
     [region.spansByLane],
@@ -37,16 +42,32 @@ export function Legend({ region }: { region: RegionData }) {
       {level === 1 ? (
         <ul className={s.keys} aria-label={t('legend.key')}>
           <li>
-            <span className={s.box} style={{ '--fill': 'var(--era-1)' } as CSSProperties} aria-hidden="true" />
-            <span className={s.box} style={{ '--fill': 'var(--era-2)' } as CSSProperties} aria-hidden="true" />
+            {[2, 8].map((h) => (
+              <span key={h} className={s.pair} aria-hidden="true">
+                <span className={s.box} style={{ '--fill': hueVar(h, 'e1') } as CSSProperties} />
+                <span className={s.box} style={{ '--fill': hueVar(h, 'e2') } as CSSProperties} />
+              </span>
+            ))}
             {t('legend.eras')}
           </li>
         </ul>
       ) : (
         <ul className={s.keys} aria-label={t('legend.key')}>
+          <li>
+            <span className={s.pair} aria-hidden="true">
+              {SAMPLE_HUES.map((h) => (
+                <span key={h} className={s.box} style={{ '--fill': hueVar(h, '1') } as CSSProperties} />
+              ))}
+            </span>
+            {t('legend.hue')}
+          </li>
           {TIERS.map((tier) => (
             <li key={tier}>
-              <span className={s.box} style={{ '--fill': `var(--tier-${tier})` } as CSSProperties} aria-hidden="true" />
+              <span
+                className={s.box}
+                style={{ '--fill': hueVar(KEY_HUE, String(tier) as '1' | '2' | '3') } as CSSProperties}
+                aria-hidden="true"
+              />
               {t(`legend.tier.${tier}`)}
             </li>
           ))}
@@ -57,7 +78,7 @@ export function Legend({ region }: { region: RegionData }) {
                   <line x1="0" y1="0" x2="0" y2="4" style={{ stroke: 'var(--hatch)' }} strokeWidth="1.4" />
                 </pattern>
               </defs>
-              <rect width="14" height="14" rx="3" style={{ fill: 'var(--tier-1)' }} />
+              <rect width="14" height="14" rx="3" style={{ fill: hueVar(KEY_HUE, '1') }} />
               <rect width="14" height="14" rx="3" fill="url(#legend-hatch)" />
             </svg>
             {t('legend.vassals')}
@@ -71,12 +92,21 @@ export function Legend({ region }: { region: RegionData }) {
                   width="12.5"
                   height="12.5"
                   rx="3"
-                  style={{ fill: 'var(--unmapped)', stroke: 'var(--unmapped-edge)' }}
+                  style={{ fill: hueVar(KEY_HUE, 'u'), stroke: 'var(--unmapped-edge)' }}
                   strokeWidth="1.25"
                   strokeDasharray="3 2"
                 />
               </svg>
               {t('legend.unmapped')}
+            </li>
+          )}
+          {hasFlags && (
+            <li>
+              <svg className={s.box} viewBox="0 0 14 14" aria-hidden="true">
+                <rect x="0.75" y="2.75" width="12.5" height="8.5" rx="1" style={{ fill: 'var(--surface)', stroke: 'var(--ink-2)' }} strokeWidth="1.1" />
+                <path d="M0.75 7 H13.25 M7 2.75 V11.25" style={{ stroke: 'var(--ink-2)' }} strokeWidth="1.1" />
+              </svg>
+              {t('legend.flag')}
             </li>
           )}
           {level >= 3 && (

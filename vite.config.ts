@@ -61,7 +61,7 @@ function storyPacks(): Plugin {
   };
   const dataVersion = () => {
     const v = JSON.parse(readFileSync(`${dataDir}/version.json`, 'utf8'));
-    return { version: v.version as string, date: v.date as string };
+    return { version: v.version as string, date: v.date as string, storiesRead: (v.storiesRead ?? v.date) as string };
   };
   const VIRTUAL = 'virtual:story-packs';
   return {

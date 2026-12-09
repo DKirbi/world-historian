@@ -14,6 +14,7 @@ import { timeTicks } from '@/lib/ticks';
 import { capColumns, maxColumns, packLane, type PlacedSpan, type StackBlock } from '@/lib/pack';
 import { filterByDetail } from '@/lib/spans';
 import { thinEvents } from '@/lib/events';
+import { areaHues } from '@/lib/eraHues';
 import { useElementSize, useMediaQuery } from '@/lib/hooks';
 import { CHAR_W, measureCharWidth } from '@/lib/labels';
 import { DRAWER_MIN, followedPolity, selectLanes, useTimeline } from '@/state/store';
@@ -140,6 +141,12 @@ export function Timeline({ region }: { region: RegionData }) {
       [...list].sort((a, b) => a.from - b.from).forEach((e, i) => tone.set(e.id, i % 2 ? 2 : 1));
     return tone;
   }, [region.eras]);
+  // hues follow the region's full column order, so filtering columns does not recolour the areas
+  const eraHue = useMemo(
+    () => areaHues(region.eras, new Map(region.lanes.map((l, i) => [l.id, i]))),
+    [region.eras, region.lanes],
+  );
+  const hueOfEra = useCallback((era: Era) => eraHue.get(era.area) ?? 0, [eraHue]);
   const eraFor = useCallback(
     (laneId: string) => region.eras.find((e) => e.from <= cursorYear && cursorYear <= e.to && e.lanes.includes(laneId)),
     [region.eras, cursorYear],
@@ -450,6 +457,8 @@ export function Timeline({ region }: { region: RegionData }) {
           eraName={nameOfEra}
           onSelect={(id, laneId) => openStory({ kind: 'polity', id, lane: laneId })}
           eraFor={level === 1 ? eraFor : undefined}
+          eraHue={hueOfEra}
+          flags={region.flags}
           onEra={(era, laneId) => openStory({ kind: 'era', id: era.id, lane: laneId })}
         />
       )}
@@ -518,6 +527,7 @@ export function Timeline({ region }: { region: RegionData }) {
                 key="eras"
                 placed={placedEras.filter((p) => p.last >= first && p.first <= last)}
                 toneOf={eraTone}
+                hueOf={hueOfEra}
                 laneW={laneW}
                 scale={scale}
                 viewH={plotH}
@@ -545,6 +555,7 @@ export function Timeline({ region }: { region: RegionData }) {
                 charW={charW}
                 nameOf={nameOfSpan}
                 selectedId={selectedId}
+                flags={region.flags}
                 isDimmed={(j, sp) => laneDimmed(j) && sp.id !== selectedId}
                 hoveredId={hoveredId}
                 onEnter={onLeaderEnter}
@@ -573,6 +584,7 @@ export function Timeline({ region }: { region: RegionData }) {
                           charW={charW}
                           name={nameOfSpan(p.span)}
                           selected={selectedId === p.span.id}
+                          flags={region.flags[p.span.id]}
                           ringed={hoveredId === p.span.id}
                           dimmed={dim && p.span.id !== selectedId}
                           onEnter={(pl, e) => onEnter(pl, e, lane.id)}

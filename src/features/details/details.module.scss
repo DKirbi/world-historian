@@ -48,6 +48,12 @@
   background: var(--swatch);
 }
 
+.country {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
