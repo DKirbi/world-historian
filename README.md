@@ -60,7 +60,8 @@ While data is fetched the page shows a loading ring with a label (`components/ui
 ```
 data/                      generated dataset (see data/README.md) + build tools
 src/
-  data/                    types, region registry, data source (one lazy chunk per region), useRegionData
+  data/                    types, region registry, data source (one lazy chunk per region), useRegionData,
+                           countryFlags.ts (today's flag per column), polity-hues.json (scripts/gen-colors.mjs)
   i18n/                    locales, ICU message catalogues (messages/en.json, sl.json), names (names/sl.json),
                            locale-aware formatting (format.ts), useI18n; see docs/i18n.md
   lib/                     pure logic, unit-tested
@@ -71,11 +72,14 @@ src/
     events.ts              marker thinning (level of detail by Wikipedia language count)
     levels.ts              the four levels: thresholds by visible years, leaders per column (Empires), era layout (Eras)
     labels.ts              label wrapping and truncation with the measured font width
+    flags.ts               a state's flag in a year, Commons thumbnail and file-page URLs
+    eraHues.ts             a pastel hue per culture area for the Eras level
     format.ts              English bindings of i18n/format.ts, for code without a reader's language
   state/store.ts           zustand store: lane filter, detail level, events toggle, year marker, the open story,
                            utility panel, drawer size, theme, language, zoom commands
   state/url.ts             story references and their deep links (#region/kind/id/column)
-  components/ui/           design-system primitives: Button, IconButton, Chip, SegmentedControl, Popover, Sheet, Modal, Icon, Spinner
+  components/ui/           design-system primitives: Button, IconButton, Chip, SegmentedControl, Popover, Sheet, Modal, Icon, Spinner,
+                           CountryFlag (today's flag of a column)
   features/
     timeline/              Timeline (container), useTimelineZoom (d3-zoom), TimeAxis, EraBands, LaneHeaders,
                            EraBlocks (level 1), LeaderBlocks (level 2), SpanBlock + StackBlocks (levels 3–4),
@@ -99,14 +103,19 @@ src/
 
 **Zoom model.** `d3-zoom` owns the time transform (`k`, `ty`). The column offset (`tx`) and width factor (`kx`) are tracked separately in `useTimelineZoom`, because the columns zoom more slowly than time: `kx = (k / 4)^0.7`, between 1 and the lane limit (most of the plot on a phone, a bit over half on a wide screen, so neighbouring countries stay in view). When `k` changes, `tx` is recomputed so the part of the columns under the gesture's centre (the pinch centroid, the pointer, or the middle of the plot for buttons, taps and the level control) stays under it; a pinch that also moves carries the columns along. Drag deltas still pan both axes. `laneZoom` and `anchoredTx` are pure functions with tests.
 
-**Colour.** Colour is reserved for what the reader picks; everything else is grey.
-- Block fill is a stone-grey ordinal ramp for how much of the country a state held: 50%+, 20–50%, under 20%.
+**Colour.** Colour groups the chart, in quiet pastels; the two vivid things are today's flags and the one selection the reader picked.
+- Every state has one pastel hue, the same in every country and region, so an empire reads as one colour across the columns it held (Law of Similarity). `scripts/gen-colors.mjs` assigns the hues (`src/data/polity-hues.json`) by colouring a conflict graph over all five regions, so states drawn next to each other get different hues, and preferably not neighbouring ones on the wheel. Run it after a data rebuild.
+- The depth of a state's hue is how much of the country it held: 50%+, 20–50%, under 20%.
+- The twelve hues are evenly spaced on the OKLCH wheel and generated in `styles/tokens.scss` (`--h0-1` … `--h11-e2`), so every hue has the same perceived lightness at each step and labels read the same on all of them, in light and dark themes.
+- Eras take the hue of their culture area (`lib/eraHues.ts`; neighbouring areas differ), with the area's periods alternating between two shades.
 - Hatching means the share counts the state together with its vassals.
-- A pale block with a dashed edge is a state added from Wikidata whose territory is not mapped.
+- The palest step of a state's hue with a dashed edge is a state added from Wikidata whose territory is not mapped (or a culture).
+- A state's block shows its flag of those years in front of its name, where Wikidata records one (`data/<region>/_flags.json`); the flag follows the years at the top of the visible part of the block, so it changes while scrolling. The images are Wikimedia Commons thumbnails at a standard width (60 px); the story's "Behind the record" links each file page with its author and licence.
+- Column heads, the country picker and the year list show today's flag of each country (`components/ui/CountryFlag`, from country-flag-icons, loaded in its own chunk after the chart). Columns that combine island countries show a small stack of flags; Western Sahara shows none, as its status is disputed (`src/data/countryFlags.ts`).
 - Key events are dark dots ringed in the page colour, so they read on any block; a rail below a dot runs to a multi-year event's end.
 - One selection colour (`--sel`) paints the state whose story is open, in every country. While a story is open, the other columns fade to `--dim`.
 - "+N" blocks (several small states gathered) are a pale stone with a solid edge.
-- Both ramps are validated for colour-blind separation and contrast in light and dark themes.
+- Hues tell neighbours apart but are not the only cue: blocks keep their gaps and labels, so readers with colour-vision deficiencies still read the chart; the share depth keeps the order of the old grey ramp.
 
 **Stories.** A story is built by a pure template per kind (state, event, era, "+N") from the region's data, in the reader's language, and printed like a newspaper article: a slab headline (Roboto Slab) over Literata text, a standfirst opened by a dateline, the Wikipedia summary with its lead image in greyscale, facts, other points of view, numbered sources and the record's provenance. The Wikipedia summary is read when the story opens (MediaWiki Action API, in the reader's language where an article exists, else English). Details in [docs/patterns/story-drawer.md](docs/patterns/story-drawer.md); why the chart keeps its form, in [docs/research/chart-forms.md](docs/research/chart-forms.md); the choice of type, in [docs/research/typography.md](docs/research/typography.md).
 
